@@ -8,6 +8,13 @@ EOT
   type = map(object({
     role_name = string
   }))
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.iam_instance_profiles_lookup : (
+        (can(regex("^[\\w+=,.@-]*$", v.role_name)))
+      )
+    ])
+    error_message = "all of: must match [\\w+=,.@-] (1 further check(s) enforced by the provider, not mirrored here)"
+  }
 }
 
